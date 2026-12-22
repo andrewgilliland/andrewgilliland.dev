@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
@@ -28,7 +28,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.2.10",
     "@types/d3": "^7.4.3",
-    "astro": "^7.4.0",
+    "astro": "^7.4.12",
     "d3": "^7.9.0",
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
@@ -51,11 +51,11 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
-    "@typescript-eslint/parser": "^8.71.2",
+    "@typescript-eslint/parser": "^8.75.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
     "autoprefixer": "^10.6.1",
-    "eslint": "^10.13.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.1",
     "gray-matter": "^4.0.3",
     "husky": "^9.1.7",
