@@ -1,6 +1,6 @@
 import GitHubIcon from "../components/react/svg/GitHubIcon";
 import LinkedInIcon from "../components/react/svg/LinkedInIcon";
-import BlueskyIcon from "../components/react/svg/BlueskyIcon";
+import XIcon from "../components/react/svg/XIcon";
 
 export const socialLinks = [
   {
@@ -16,9 +16,9 @@ export const socialLinks = [
     bgColor: "bg-neon-pink",
   },
   {
-    title: "Bluesky",
-    Icon: BlueskyIcon,
-    href: "https://bsky.app/profile/andrewgilliland.dev",
+    title: "X (Twitter)",
+    Icon: XIcon,
+    href: "https://x.com/gillibit",
     bgColor: "bg-neon-emerald",
   },
 ];

@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 // doesn't try to parse JSX without a DOM environment.
 vi.mock("../components/react/svg/GitHubIcon", () => ({ default: {} }));
 vi.mock("../components/react/svg/LinkedInIcon", () => ({ default: {} }));
-vi.mock("../components/react/svg/BlueskyIcon", () => ({ default: {} }));
+vi.mock("../components/react/svg/XIcon", () => ({ default: {} }));
 
 const { socialLinks } = await import("./social");
 
@@ -28,11 +28,11 @@ describe("socialLinks", () => {
     }
   });
 
-  it("includes GitHub, LinkedIn, and Bluesky", () => {
+  it("includes GitHub, LinkedIn, and X", () => {
     const titles = socialLinks.map((l) => l.title);
     expect(titles).toContain("GitHub");
     expect(titles).toContain("LinkedIn");
-    expect(titles).toContain("Bluesky");
+    expect(titles).toContain("X (Twitter)");
   });
 
   it("all bgColor values are non-empty Tailwind classes", () => {
