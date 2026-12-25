@@ -2,7 +2,7 @@
 title: Securing a CDK Pipeline with a Permissions Boundary
 date: 2026-12-23
 excerpt: OIDC removes long-lived AWS keys from GitHub, but a default CDK pipeline can still create an administrator role. This article reproduces that escalation, then closes it with a scoped execution policy and a permissions boundary.
-draft: true
+draft: false
 tags: ["aws", "cdk", "ci-cd", "security"]
 ---
 
