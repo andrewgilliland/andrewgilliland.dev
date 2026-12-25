@@ -47,7 +47,7 @@ Here's what happens when a GitHub Actions workflow runs that needs AWS credentia
 
 1. **The runner requests a token** - When the job reaches the `aws-actions/configure-aws-credentials` step, the GitHub Actions runner requests a signed OIDC JWT from GitHub's token endpoint (`https://token.actions.githubusercontent.com`).
 
-2. **GitHub issues the JWT** - The token is signed by GitHub's OIDC provider and contains **claims** about the workflow run: the repository, branch, triggering event, environment, and a `sub` (subject) claim that uniquely identifies the run context (e.g., `repo:my-org/my-repo:ref:refs/heads/main`).
+2. **GitHub issues the JWT** - The token is signed by GitHub's OIDC provider and contains **claims** about the workflow run: the repository, branch, triggering event, environment, and a `sub` (subject) claim that uniquely identifies the run context (e.g., `repo:my-org@123456/my-repo@456789:ref:refs/heads/main`).
 
 3. **The action calls AWS STS** - The action calls `sts:AssumeRoleWithWebIdentity`, passing the JWT and the ARN of the IAM role you want to assume.
 
@@ -103,13 +103,29 @@ The IAM role is what your GitHub Actions workflow actually assumes. It needs two
 
 ### Trust Policy
 
-The trust policy uses the `sub` claim to restrict which workflows can assume the role. The subject format GitHub uses is:
+The trust policy uses the `sub` claim to restrict which workflows can assume the role. The format depends on when your repo was created:
 
-```
-repo:{org}/{repo}:ref:refs/heads/{branch}
+| Repo                        | Subject for a push to a branch                                 |
+| --------------------------- | -------------------------------------------------------------- |
+| Created after July 15, 2026 | `repo:{org}@{org-id}/{repo}@{repo-id}:ref:refs/heads/{branch}` |
+| Created earlier             | `repo:{org}/{repo}:ref:refs/heads/{branch}`                    |
+
+GitHub [added the IDs](https://docs.github.com/en/actions/reference/security/oidc) so that someone who later claims your old org or repo name can't produce the same subject. An older repo also moves to the new format if it's renamed or transferred after that date, or if you opt in.
+
+The IDs come from the GitHub API. This prints the first part of the new-format subject:
+
+```bash
+gh api repos/my-org/my-repo \
+  --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
 ```
 
-For pull requests it looks like `repo:{org}/{repo}:pull_request`. You can also scope to a GitHub Environment with `repo:{org}/{repo}:environment:{env-name}`.
+The examples below use the new format. If your repo uses the older one, leave out the IDs. The policy has to match exactly, or AWS rejects the request.
+
+The last part of the subject changes with the type of run:
+
+- **Branch push:** `ref:refs/heads/{branch}`
+- **Pull request:** `pull_request`
+- **Job with a GitHub Environment:** `environment:{env-name}`, which replaces the branch or pull request value
 
 ```json
 {
@@ -124,7 +140,7 @@ For pull requests it looks like `repo:{org}/{repo}:pull_request`. You can also s
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:my-org/my-repo:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:my-org@123456/my-repo@456789:ref:refs/heads/main"
         }
       }
     }
@@ -132,7 +148,7 @@ For pull requests it looks like `repo:{org}/{repo}:pull_request`. You can also s
 }
 ```
 
-> **Important:** Never use a wildcard (`*`) for the `sub` condition. A wildcard allows any workflow in any repo in your org to assume this role. Always scope to a specific repo and branch.
+> **Important:** Never use a wildcard (`*`) for the `sub` condition. A wildcard allows any workflow in any repo in your org to assume this role. Always scope to a specific repo, plus a branch or environment.
 
 ### Permissions Policy
 
@@ -169,20 +185,19 @@ Grant the role only what it needs. Here are least-privilege examples for the thr
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": [
-        "cloudformation:*",
-        "lambda:*",
-        "iam:PassRole",
-        "iam:GetRole",
-        "s3:*"
-      ],
-      "Resource": "*"
+      "Action": "sts:AssumeRole",
+      "Resource": [
+        "arn:aws:iam::123456789012:role/cdk-hnb659fds-deploy-role-123456789012-us-east-1",
+        "arn:aws:iam::123456789012:role/cdk-hnb659fds-file-publishing-role-123456789012-us-east-1"
+      ]
     }
   ]
 }
 ```
 
-> **Note:** CDK deployments require broader permissions because CDK synthesizes CloudFormation templates that may create or update IAM roles. Scope these down by resource ARN where you can, or use [CDK bootstrap's boundary policy](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html) to constrain what the CDK execution role can do.
+The GitHub role doesn't need Lambda, S3, or CloudFormation permissions of its own. `cdk bootstrap` already created roles for deploying stacks and uploading files, and the CDK CLI assumes them. Add the `image-publishing-role` if you deploy container images, or the `lookup-role` if your app looks up existing resources during CI.
+
+> **Important:** This does not make the whole pipeline least-privilege. The deploy role hands your template to CDK's CloudFormation execution role, which has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html). For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create.
 
 **ECR image push:**
 
@@ -192,25 +207,31 @@ Grant the role only what it needs. Here are least-privilege examples for the thr
   "Statement": [
     {
       "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
       "Action": [
-        "ecr:GetAuthorizationToken",
         "ecr:BatchCheckLayerAvailability",
         "ecr:InitiateLayerUpload",
         "ecr:UploadLayerPart",
         "ecr:CompleteLayerUpload",
         "ecr:PutImage"
       ],
-      "Resource": "*"
+      "Resource": "arn:aws:ecr:us-east-1:123456789012:repository/my-app"
     }
   ]
 }
 ```
 
+`ecr:GetAuthorizationToken` doesn't support resource-level permissions, so it needs `"*"`. Everything else is limited to one repository.
+
 ### IAM Role in CDK (Python)
 
 ```python
 # infra/stacks/github_oidc_stack.py
-from aws_cdk import Stack
+from aws_cdk import Duration, Stack
 from aws_cdk import aws_iam as iam
 from constructs import Construct
 
@@ -234,7 +255,7 @@ class GitHubOidcStack(Stack):
                 conditions={
                     "StringEquals": {
                         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                        "token.actions.githubusercontent.com:sub": "repo:my-org/my-repo:ref:refs/heads/main",
+                        "token.actions.githubusercontent.com:sub": "repo:my-org@123456/my-repo@456789:ref:refs/heads/main",
                     }
                 },
             ),
@@ -395,11 +416,11 @@ Tagging with `github.sha` gives you an immutable, traceable tag for every image.
 
 ## Multi-Environment Deployments
 
-Real deployments need more than one environment. The cleanest pattern is to use separate IAM roles per environment (scoped to different branches) combined with **GitHub Environments** for production gating.
+Real deployments need more than one environment. The cleanest pattern is to use a separate IAM role for each **GitHub Environment**, with approval required for production.
 
-### Branch-Based Role Assumption
+### One Role per Environment
 
-Create a separate IAM role for each environment with a trust policy scoped to the matching branch:
+Each branch deploys to one environment, and each environment has its own IAM role:
 
 | Environment | Branch    | IAM Role                             |
 | ----------- | --------- | ------------------------------------ |
@@ -439,21 +460,23 @@ jobs:
           # deployment commands
 ```
 
+Because the job sets `environment`, the token's subject contains the environment name instead of the branch. A trust policy scoped to `ref:refs/heads/main` will reject it. Scope each role to its environment:
+
+```json
+"token.actions.githubusercontent.com:sub": "repo:my-org@123456/my-repo@456789:environment:production"
+```
+
+The subject no longer proves which branch the run came from, so GitHub has to enforce that. Go to **Settings → Environments** and limit the deployment branches: `main` for `production`, and `develop` for `staging`.
+
 ### GitHub Environments for Production Approval
 
 In your GitHub repository settings, go to **Settings → Environments → production** and add a **Required reviewer**. When a workflow run targets the `production` environment, GitHub will pause it and wait for an approved reviewer before executing. This gives you a manual gate on every production deployment without needing a separate approval step in your pipeline code.
 
-The IAM trust policy for the production role can also be scoped to the GitHub Environment rather than (or in addition to) the branch:
-
-```json
-"token.actions.githubusercontent.com:sub": "repo:my-org/my-repo:environment:production"
-```
-
-This means a workflow can only assume the production role if it's running within the `production` GitHub Environment - not just from the `main` branch in an ad-hoc workflow.
+With the trust policy above, a workflow can only assume the production role by running in the `production` environment. That means it has to pass the approval first.
 
 ## Security Best Practices
 
-- **Always scope `sub` to a specific repo and branch** - never use `*`. A wildcard trust policy lets any workflow in your org (or worse, a fork) assume the role.
+- **Always scope `sub` to a specific repo, plus a branch or environment** - never use `*`. A wildcard trust policy lets any workflow in your org (or worse, a fork) assume the role.
 - **Use separate IAM roles per environment** - your staging deploy role should never have permission to touch production resources, even if someone manages to trigger it on the wrong branch.
 - **Use GitHub Environments for production gates** - required reviewers give you a human approval step without any extra infrastructure.
 - **Prefer `vars` over `secrets` for role ARNs** - role ARNs are not sensitive. Storing them as variables (not secrets) makes them visible in the workflow UI and easier to audit. Reserve GitHub Secrets for things that are actually secret.

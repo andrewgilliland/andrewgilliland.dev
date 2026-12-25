@@ -6,7 +6,7 @@ describe("Article authoring guardrails", () => {
   it("should provide a site-aligned article template with required frontmatter and sections", () => {
     const templatePath = join(
       process.cwd(),
-      ".github/skills/blog-writing-style/references/article-template.md",
+      ".agents/skills/blog-writing-style/references/article-template.md",
     );
 
     expect(existsSync(templatePath), "Article template should exist").toBe(

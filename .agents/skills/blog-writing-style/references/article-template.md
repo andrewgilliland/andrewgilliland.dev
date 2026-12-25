@@ -6,7 +6,7 @@ draft: false
 tags: ["aws", "typescript"]
 ---
 
-Open with the real problem or tension, not a filler intro.
+Open with the real problem, stated as a fact. No filler intro, no hook, and no "you" or "your".
 
 ## The Problem
 
@@ -18,7 +18,7 @@ Explain the relevant concepts and the shape of the solution before showing code.
 
 ## Implementation
 
-Show the real code or configuration pattern you are using.
+Show the real code or configuration pattern.
 
 ```typescript
 export function example() {
