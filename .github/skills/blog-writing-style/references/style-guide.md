@@ -11,6 +11,29 @@ This site’s content style is practical, direct, and problem-first. The site ta
 - Keep paragraphs short: 1-4 sentences.
 - Avoid marketing language, hype, and superlatives.
 
+### Who the article talks about
+
+- Make the system, tool, or default behavior the subject, not the reader.
+- Do not use "you" or "your" in titles, excerpts, headings, or prose. Older articles do; do not copy them.
+- Never imply that the reader made a mistake. Attribute a problem to its cause, such as a default setting or a missing condition.
+- Write steps as plain instructions: "Deploy the stack as an administrator."
+- Use "I" only for Andrew's real experience or opinion. Do not invent either one; ask, or leave it out.
+
+| Avoid                                     | Prefer                                                     |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| Your CDK Deploy Role Is Probably an Admin | Securing a CDK Pipeline with a Permissions Boundary        |
+| You left your pipeline with admin access. | CDK's execution role has `AdministratorAccess` by default. |
+| You need both policies.                   | Both policies are required.                                |
+
+### No clickbait
+
+- Titles name the subject and what the article does with it. They do not tease, accuse, or predict.
+- Openings state the problem as a specific fact. Do not add a hook, a rhetorical question, or a dramatic reveal.
+- Do not use dramatic one-liners to open, close, or punctuate a section.
+- State risk at its real size, with a source or a reproducible example.
+
+For tone, read `practical-react-query-patterns.md` in `src/content/articles`.
+
 ## Structure
 
 Use this structure when it fits the topic:
@@ -66,9 +89,9 @@ tags: ["aws", "typescript"]
 
 This is the required structure for articles. The site auto-checks the frontmatter schema, and the content is expected to match it.
 
-- `title` should be direct and specific.
+- `title` should be direct and specific, such as `Reducing Alert Noise with CloudWatch Composite Alarms`.
 - `date` should be a real UTC date in `YYYY-MM-DD` format.
-- `excerpt` should read like the article’s opening tension, not a generic summary.
+- `excerpt` should state the problem and what the article covers, without teasing the answer.
 - `tags` should reuse existing site tags when possible.
 - Do not invent fields or omit required ones.
 

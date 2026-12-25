@@ -68,6 +68,10 @@ If a rule does not prevent a real project regression, it probably should not be 
 
 ## Agent skills
 
+### Writing content
+
+Before drafting or editing anything in `src/content/articles`, read `.github/skills/blog-writing-style/SKILL.md` and its style guide. Do not address the reader as "you" or "your", and do not write clickbait.
+
 ### Issue tracker
 
 Issues for this repo live in GitHub Issues and are managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
