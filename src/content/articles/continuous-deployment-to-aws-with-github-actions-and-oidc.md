@@ -197,7 +197,7 @@ Grant the role only what it needs. Here are least-privilege examples for the thr
 
 The GitHub role doesn't need Lambda, S3, or CloudFormation permissions of its own. `cdk bootstrap` already created roles for deploying stacks and uploading files, and the CDK CLI assumes them. Add the `image-publishing-role` if you deploy container images, or the `lookup-role` if your app looks up existing resources during CI.
 
-> **Important:** This does not make the whole pipeline least-privilege. The deploy role hands your template to CDK's CloudFormation execution role, which has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html). For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create.
+> **Important:** This does not make the whole pipeline least-privilege. The deploy role hands your template to CDK's CloudFormation execution role, which has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html). For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create. [Securing a CDK Pipeline with a Permissions Boundary](/articles/securing-a-cdk-pipeline-with-a-permissions-boundary) walks through that setup.
 
 **ECR image push:**
 

@@ -96,7 +96,7 @@ GitHub uses this format for repos created after July 15, 2026. Older repos leave
 
 The role has no direct access to your resources. The CDK CLI uses it to assume the deploy and file publishing roles from `cdk bootstrap`. Add `image-publishing` to the list if you deploy container images, or `lookup` if your app looks up existing resources during CI.
 
-> **Important:** CDK's CloudFormation execution role still has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html), so this pipeline can still create anything in the account. For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create.
+> **Important:** CDK's CloudFormation execution role still has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html), so this pipeline can still create anything in the account. For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create. [Securing a CDK Pipeline with a Permissions Boundary](/articles/securing-a-cdk-pipeline-with-a-permissions-boundary) walks through that setup.
 
 Deploy this stack once from your laptop:
 
