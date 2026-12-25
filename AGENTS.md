@@ -70,7 +70,7 @@ If a rule does not prevent a real project regression, it probably should not be 
 
 ### Writing content
 
-Before drafting or editing anything in `src/content/articles`, read `.github/skills/blog-writing-style/SKILL.md` and its style guide. Do not address the reader as "you" or "your", and do not write clickbait.
+Before drafting or editing anything in `src/content/articles`, read `.agents/skills/blog-writing-style/SKILL.md` and its style guide. Do not address the reader as "you" or "your", and do not write clickbait.
 
 ### Issue tracker
 
