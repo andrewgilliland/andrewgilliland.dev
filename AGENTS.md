@@ -51,9 +51,9 @@ Key locations:
 
 Common commands:
 
-- `npm run build`
-- `npm test -- --run <path-to-test-file>`
-- `npm run test:e2e -- <path-to-spec>`
+- `pnpm build`
+- `pnpm test --run <path-to-test-file>`
+- `pnpm test:e2e <path-to-spec>`
 
 ## Known failure modes to avoid
 
@@ -67,6 +67,10 @@ Common commands:
 If a rule does not prevent a real project regression, it probably should not be in this file.
 
 ## Agent skills
+
+### Writing content
+
+Before drafting or editing anything in `src/content/articles`, read `.agents/skills/blog-writing-style/SKILL.md` and its style guide. Do not address the reader as "you" or "your", and do not write clickbait.
 
 ### Issue tracker
 

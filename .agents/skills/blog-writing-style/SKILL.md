@@ -13,12 +13,15 @@ Use it when drafting, editing, or reviewing a blog post or technical article for
 
 ## Must-haves
 
-- Open with the real problem or tension, not a filler intro.
+- Open with the real problem, stated as a fact, not a filler intro or a hook.
+- Make the system the subject. Do not address the reader as "you" or "your", or imply they made a mistake.
+- Use descriptive titles. No clickbait, teasing, or dramatic one-liners.
 - Keep paragraphs and sentences short and direct.
 - Use a clear structure: problem, context, implementation, trade-offs, and a takeaway.
 - Choose topic-specific headings that explain the section, rather than copying a fixed heading list.
 - Include a "When Not to Use This" section when the article presents a pattern or architecture choice.
 - End with "The Takeaway" or another plain summary heading, not a generic conclusion.
+- Before finishing, search the title, excerpt, headings, and prose for "you" and "your" and rewrite any that remain.
 - Make sure the article frontmatter matches the site’s actual content schema.
 
 ## Required article shape

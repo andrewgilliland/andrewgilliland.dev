@@ -43,7 +43,7 @@ Here's how it works:
 Since we're already using CDK, let's define the OIDC provider and IAM role in code. Add this to your CDK stack:
 
 ```python
-from aws_cdk import Stack, aws_iam as iam
+from aws_cdk import CfnOutput, Stack, aws_iam as iam
 from constructs import Construct
 
 class CiCdStack(Stack):
@@ -65,21 +65,38 @@ class CiCdStack(Stack):
                 conditions={
                     "StringEquals": {
                         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                    },
-                    "StringLike": {
-                        "token.actions.githubusercontent.com:sub": "repo:your-username/your-repo:ref:refs/heads/main",
+                        "token.actions.githubusercontent.com:sub": "repo:your-username@123456/your-repo@456789:ref:refs/heads/main",
                     },
                 },
             ),
-            managed_policies=[
-                iam.ManagedPolicy.from_aws_managed_policy_name("AdministratorAccess"),
-            ],
         )
+
+        # Let it assume the roles that cdk bootstrap created, and nothing else
+        role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["sts:AssumeRole"],
+                resources=[
+                    f"arn:aws:iam::{self.account}:role/cdk-hnb659fds-{name}-role-{self.account}-{self.region}"
+                    for name in ("deploy", "file-publishing")
+                ],
+            )
+        )
+
+        CfnOutput(self, "GitHubActionsRoleArn", value=role.role_arn)
 ```
 
-Replace `your-username/your-repo` with your actual GitHub repo. The `StringLike` condition ensures only pushes to `main` in that repo can assume this role.
+Replace the names and IDs in the `sub` value with your own. This command prints the part before `:ref`:
 
-> **Note:** `AdministratorAccess` is broad. For production, scope this down to only the permissions CDK needs.
+```bash
+gh api repos/your-username/your-repo \
+  --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
+```
+
+GitHub uses this format for repos created after July 15, 2026. Older repos leave out the IDs (`repo:your-username/your-repo:ref:refs/heads/main`) unless they've since been renamed, transferred, or opted in. The value has to match exactly, so only pushes to `main` in that repo can assume the role. For more detail, see [Continuous Deployment to AWS with GitHub Actions and OIDC](/articles/continuous-deployment-to-aws-with-github-actions-and-oidc).
+
+The role has no direct access to your resources. The CDK CLI uses it to assume the deploy and file publishing roles from `cdk bootstrap`. Add `image-publishing` to the list if you deploy container images, or `lookup` if your app looks up existing resources during CI.
+
+> **Important:** CDK's CloudFormation execution role still has [`AdministratorAccess` by default](https://docs.aws.amazon.com/cdk/v2/guide/best-practices-security.html), so this pipeline can still create anything in the account. For production, bootstrap with `--cloudformation-execution-policies` and a policy scoped to what your stacks create. [Securing a CDK Pipeline with a Permissions Boundary](/articles/securing-a-cdk-pipeline-with-a-permissions-boundary) walks through that setup.
 
 Deploy this stack once from your laptop:
 
@@ -263,6 +280,8 @@ jobs:
       - name: Deploy
         run: uv run cdk deploy --all --require-approval never --context env=${{ env.ENV }}
 ```
+
+The role from earlier only trusts `main`, so staging needs its own role with `ref:refs/heads/staging` in the `sub` value. Add the `permissions` block and credentials step from the first workflow, and choose the role that matches the branch.
 
 Then in your CDK code, read the context value to configure different settings per environment, different Lambda memory, different DynamoDB table names, whatever you need.
 
