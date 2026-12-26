@@ -51,9 +51,9 @@ Key locations:
 
 Common commands:
 
-- `npm run build`
-- `npm test -- --run <path-to-test-file>`
-- `npm run test:e2e -- <path-to-spec>`
+- `pnpm build`
+- `pnpm test --run <path-to-test-file>`
+- `pnpm test:e2e <path-to-spec>`
 
 ## Known failure modes to avoid
 

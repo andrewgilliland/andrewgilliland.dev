@@ -1,0 +1,9 @@
+# Wait 3 days (in minutes) before installing a newly published version.
+minimumReleaseAge: 4320
+
+# Dependency install scripts are blocked unless allowed here.
+allowBuilds:
+  fsevents: false
+
+overrides:
+  "@tailwindcss/typography>postcss-selector-parser": ^6.1.5
