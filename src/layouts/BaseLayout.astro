@@ -88,17 +88,13 @@ const canonicalURL = Astro.url.href;
   </head>
   <body class="bg-neon-bg font-brand">
     <script>
-      import { bind, play, set } from "@foleyjs/core";
+      import { bind, set } from "@foleyjs/core";
 
       bind(document);
       set({
         theme: "mechanical",
         volume: 0.25,
         localize: 0.25,
-      });
-
-      document.addEventListener("astro:page-load", () => {
-        play("hover", { volume: 0.5, pitch: -2 });
       });
     </script>
     <Navbar />

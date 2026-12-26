@@ -18,6 +18,7 @@ const { links } = Astro.props;
       aria-label="Toggle menu"
       aria-expanded="false"
       aria-controls="mobile-menu"
+      data-foley-click="tap"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +71,7 @@ const { links } = Astro.props;
         <a
           href={href}
           aria-current={ariaCurrent}
-          data-foley-click="tap"
+          data-foley-press="press"
           class:list={[
             "border-2 px-4 py-3 text-center text-3xl font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-50",
             active
