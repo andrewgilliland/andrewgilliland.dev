@@ -13,8 +13,8 @@ Andrew Gilliland's portfolio, articles, and developer notes. The site is statica
 ## Development
 
 ```sh
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 The development server runs at `http://localhost:4321` by default.
@@ -22,13 +22,13 @@ The development server runs at `http://localhost:4321` by default.
 ## Commands
 
 ```sh
-npm run dev          # Start the development server
-npm run build
-npm start            # Preview the production build
-npm run type-check   # Run Astro diagnostics
-npm run lint
-npm test             # Run unit and component tests
-npm run test:e2e     # Run Playwright tests
+pnpm dev          # Start the development server
+pnpm build
+pnpm start        # Preview the production build
+pnpm type-check   # Run Astro diagnostics
+pnpm lint
+pnpm test         # Run unit and component tests
+pnpm test:e2e     # Run Playwright tests
 ```
 
 ## Content
